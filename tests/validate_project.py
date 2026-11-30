@@ -164,6 +164,18 @@ def check_zero_secrets() -> None:
     print(f"[PASS] Zero-secret & zero-PII scan passed across {scanned} tracked files")
 
 
+
+def check_agent_skill() -> None:
+    skill_md = ROOT / ".agents" / "skills" / "auraretail-kc-lab" / "SKILL.md"
+    ref_md = ROOT / ".agents" / "skills" / "auraretail-kc-lab" / "references" / "troubleshooting.md"
+    agents_md = ROOT / "AGENTS.md"
+    for p in (skill_md, ref_md, agents_md):
+        assert p.exists() and p.stat().st_size > 0, f"Missing skill file: {p.relative_to(ROOT)}"
+    txt = skill_md.read_text(encoding="utf-8")
+    assert txt.startswith("---\n") and "name: auraretail-kc-lab" in txt and "description:" in txt
+    print("[PASS] Interactive Antigravity Lab Skill (SKILL.md + AGENTS.md) verified")
+
+
 def main() -> None:
     check_pdf_generator()
     check_eval_jsonl()
@@ -171,6 +183,7 @@ def main() -> None:
     check_python_and_notebook()
     check_shell_and_json()
     check_sql_and_assets()
+    check_agent_skill()
     check_zero_secrets()
     print("\nALL PROJECT 2 VALIDATION CHECKS PASSED!")
 

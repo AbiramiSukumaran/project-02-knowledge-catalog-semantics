@@ -80,6 +80,18 @@ python3 scripts/02_remote_mcp_discovery.py
 
 Then follow **[`docs/IMPLEMENTATION_GUIDE.md`](docs/IMPLEMENTATION_GUIDE.md)** to launch your **Knowledge Studio Enrichment Task** (or push `okf_bundle/` with `kcmd`), upload the notebook via **BigQuery Explorer → Notebooks → Upload notebook**, and capture your live console screenshots.
 
+
+---
+
+## Interactive Guided Lab (Antigravity / Agent Skill)
+
+Instead of following a static codelab, this repository ships with an **interactive Agent Skill** at [`.agents/skills/auraretail-kc-lab/SKILL.md`](.agents/skills/auraretail-kc-lab/SKILL.md).
+
+1. Clone this repository and open it in **Antigravity** (or Claude Code / Cursor / Codex).
+2. Type:
+   > **`Start the lab`** *(or: "Walk me through Project 2 interactively")*
+3. The agent briefs you on what you'll learn, adapts to your preferences (Knowledge Studio UI Enrichment vs. fast OKF v0.2 `kcmd` sync), and walks you through every step with Yes/No confirmations, verification checks, and built-in troubleshooting.
+
 ## Local Validation (No Cloud Spend)
 ```bash
 python3 tests/validate_project.py
