@@ -1,0 +1,27 @@
+# Environment & secrets (NEVER commit!)
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*.key
+*.pem
+
+# Generated local artifacts (regenerated via scripts)
+knowledge_signals/generated_pdfs/
+eval/enrichment_eval_set.jsonl
+catalog.yaml
+
+# Python & Node artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.ipynb_checkpoints/
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
