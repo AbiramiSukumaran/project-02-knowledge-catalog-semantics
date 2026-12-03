@@ -17,7 +17,7 @@ This repository delivers a **complete, reproducible implementation** showing how
 2. **Statistical Trust Signals:** Runs serverless **Data Profiling** and **AutoDQ Data Quality** scans on `auraretail_ds` (`customers`, `orders`).
 3. **Business Glossaries & Certified Query Templates:** Programmatically builds AuraRetail's Business Glossary and parameterized `query-template` entries via the Dataplex REST API.
 4. **Bounded Context Sets (Dual Interoperable Workflow):**
-   - **Knowledge Studio Cloud Enrichment Task** (Preview) with Cloud Storage Knowledge Signals + official `.jsonl` **Evaluation Set** (`eval/enrichment_eval_set.template.jsonl`) + human-in-the-loop Change Request review.
+   - **Knowledge Studio Cloud Enrichment Task** (Preview) with Cloud Storage Knowledge Signals + human-in-the-loop Change Request review *(plus an optional official `.jsonl` **Evaluation Set** benchmark template at `eval/enrichment_eval_set.template.jsonl`)*.
    - **Metadata-as-Code with Open Knowledge Format (OKF v0.2)** (`okf_bundle/`) ready to sync via **Data Agent Kit (`curate-context`)** and **`@google-cloud/kcmd`**.
 5. **Programmatic Agent Grounding:** Demonstrates both the **`LookupContext` API** (`format=yaml`) and Google Cloud's stateless **Remote MCP Server** (`https://dataplex.googleapis.com/mcp`, MCP `2026-07-28`), quantifying the exact **Before vs. After** accuracy gain on Part 1's 5:00 PM query!
 

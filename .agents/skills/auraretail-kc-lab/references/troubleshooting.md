@@ -21,3 +21,14 @@ Read this reference only when a learner encounters an error during the lab.
 7. **BigQuery `ML.GENERATE_TEXT` over `obj_policy_documents` returns connection permission error:**
    - Cause: BigQuery Cloud Resource Connection SA needs `roles/storage.objectViewer` on `gs://${GCS_SIGNALS_BUCKET}` and `roles/aiplatform.user` on the project.
    - Fix: Re-run `./infra/02_upload_unstructured_signals.sh` and wait ~60s for IAM propagation.
+8. **Knowledge Studio Enrichment Task fails after ~25 min with `RequestBatchMetadataChange failed (HTTP 400)` / `Entry Group ...-curate-tmp-... does not exist`:**
+   - Cause: Known Knowledge Studio Preview backend bug when attaching an **Evaluation set** (`eval/enrichment_eval_set.jsonl`) while staging Change Requests—the temporary `-curate-tmp-*` sandbox entry group is deleted before staging, leaving stale temp-group references in a few batch changes.
+   - Fix: Edit the Enrichment Task to **remove the Evaluation set** (leave **Improve → Evaluation set** blank) and re-run; it will complete cleanly in **`Needs review`** status ready for human approval. Alternatively, use **Path B (`okf_bundle/` + `@google-cloud/kcmd`)**.
+9. **Colab Enterprise asks for a runtime template at Stage 6 (or CLI notebook execution fails with missing runtime template):**
+   - Cause: Fresh GCP projects do not have pre-existing custom runtime templates, and some environments either require creating a template explicitly (when running via `gcloud colab`) or lack BigQuery Studio/Colab Enterprise APIs and roles (`dataform.googleapis.com`, `compute.googleapis.com`, `roles/bigquery.studioUser`, `roles/aiplatform.colabEnterpriseUser`).
+   - Fix: In BigQuery Studio UI, click **Connect** to use the auto-provisioned **Default runtime** (no custom template required). If prompted to choose/create a template or executing via `gcloud colab` CLI, create a fresh standard template explicitly instead of assuming any custom template exists:
+     ```bash
+     source .env
+     gcloud colab runtime-templates create \
+       --runtime-template-id="auraretail-default-template" \
+       --display-name="AuraRetail 

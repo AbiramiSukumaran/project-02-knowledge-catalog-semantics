@@ -23,6 +23,8 @@ gcloud services enable \
   dataplex.googleapis.com \
   bigquery.googleapis.com \
   bigqueryconnection.googleapis.com \
+  dataform.googleapis.com \
+  compute.googleapis.com \
   storage.googleapis.com \
   iamcredentials.googleapis.com \
   aiplatform.googleapis.com \
@@ -53,6 +55,8 @@ USER_ROLES=(
   "roles/mcp.toolUser"
   "roles/serviceusage.serviceUsageConsumer"
   "roles/bigquery.connectionAdmin"
+  "roles/bigquery.studioUser"
+  "roles/aiplatform.colabEnterpriseUser"
 )
 for ROLE in "${USER_ROLES[@]}"; do
   echo "    User -> ${ROLE}"

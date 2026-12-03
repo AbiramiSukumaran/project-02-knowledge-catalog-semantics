@@ -19,7 +19,7 @@ gcloud dataplex datascans create data-profile auraretail-profile-customers \
   --location="${REGION}" \
   --display-name="AuraRetail Customers Data Profile" \
   --data-source-resource="//bigquery.googleapis.com/projects/${PROJECT_ID}/datasets/${BQ_DATASET}/tables/customers" \
-  --on-demand 2>/dev/null || echo "    Scan exists; triggering run..."
+  --on-demand=true 2>/dev/null || echo "    Scan exists; triggering run..."
 
 gcloud dataplex datascans run auraretail-profile-customers \
   --project="${PROJECT_ID}" \
@@ -31,7 +31,7 @@ gcloud dataplex datascans create data-profile auraretail-profile-orders \
   --location="${REGION}" \
   --display-name="AuraRetail Orders Data Profile" \
   --data-source-resource="//bigquery.googleapis.com/projects/${PROJECT_ID}/datasets/${BQ_DATASET}/tables/orders" \
-  --on-demand 2>/dev/null || echo "    Scan exists; triggering run..."
+  --on-demand=true 2>/dev/null || echo "    Scan exists; triggering run..."
 
 gcloud dataplex datascans run auraretail-profile-orders \
   --project="${PROJECT_ID}" \
@@ -44,7 +44,7 @@ gcloud dataplex datascans create data-quality auraretail-dq-orders \
   --display-name="AuraRetail Orders Quality Rules" \
   --data-source-resource="//bigquery.googleapis.com/projects/${PROJECT_ID}/datasets/${BQ_DATASET}/tables/orders" \
   --data-quality-spec-file="infra/dq_specs/orders_dq_spec.json" \
-  --on-demand 2>/dev/null || echo "    Scan exists; triggering run..."
+  --on-demand=true 2>/dev/null || echo "    Scan exists; triggering run..."
 
 gcloud dataplex datascans run auraretail-dq-orders \
   --project="${PROJECT_ID}" \
