@@ -31,4 +31,9 @@ Read this reference only when a learner encounters an error during the lab.
      source .env
      gcloud colab runtime-templates create \
        --runtime-template-id="auraretail-default-template" \
-       --display-name="AuraRetail 
+       --display-name="AuraRetail Default Runtime" \
+       --region="${REGION}" \
+       --machine-type="e2-standard-4" \
+       --project="${PROJECT_ID}"
+     ```
+     Also re-run `./infra/01_enable_apis_and_iam.sh` if `dataform.googleapis.com`, `compute.googleapis.com`, or Colab Enterprise User roles were not previously enabled.
