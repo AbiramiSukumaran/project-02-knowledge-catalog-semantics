@@ -92,6 +92,8 @@ Instead of following a static codelab, this repository ships with an **interacti
    > **`Start the lab`** *(or: "Walk me through Project 2 interactively")*
 3. The agent briefs you on what you'll learn, adapts to your preferences (Knowledge Studio UI Enrichment vs. fast OKF v0.2 `kcmd` sync), and walks you through every step with Yes/No confirmations, verification checks, and built-in troubleshooting.
 
+> **Ready to use this on your own GCP project?** Install the decoupled **Tier 2 utility skill** [`gcp-knowledge-grounding`](https://github.com/AbiramiSukumaran/gcp-agentic-data-skills/tree/main/skills/gcp-knowledge-grounding) in any repository (`npx skills add AbiramiSukumaran/gcp-agentic-data-skills --skill gcp-knowledge-grounding`).
+
 ## Local Validation (No Cloud Spend)
 ```bash
 python3 tests/validate_project.py
