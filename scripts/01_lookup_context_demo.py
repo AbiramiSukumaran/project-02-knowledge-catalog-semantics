@@ -13,10 +13,31 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 from urllib import request
 
 
+def load_dotenv() -> None:
+    """Loads repo-root .env into os.environ without overwriting explicit exports."""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].strip()
+        key, val = line.split("=", 1)
+        key, val = key.strip(), val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+            val = val[1:-1]
+        if key:
+            os.environ.setdefault(key, val)
+
+
 def main() -> None:
+    load_dotenv()
     project_id = os.environ.get("PROJECT_ID")
     bq_dataset = os.environ.get("BQ_DATASET", "auraretail_ds")
     # BigQuery multi-region US entries live under location `us` (lowercase) in Knowledge Catalog
