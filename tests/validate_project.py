@@ -135,7 +135,6 @@ def check_sql_and_assets() -> None:
         ".gitignore",
         "requirements.txt",
         "docs/IMPLEMENTATION_GUIDE.md",
-        "docs/BLOG_POST.md",
         "docs/images/kc_architecture.jpg",
         "docs/images/context_set_hierarchy.jpg",
         "docs/images/before_after_grounding.jpg",
