@@ -79,7 +79,7 @@ Open **[Google Cloud Console → Knowledge Catalog → Glossaries](https://conso
 ### Path A: Knowledge Studio Cloud Enrichment Task (Visual UI + Self-Learning + Eval Set)
 1. Open **[Google Cloud Console → Knowledge Studio](https://console.cloud.google.com/dataplex/studio)**.
 2. In the left navigation, click **Context sets → Create context set**:
-   - **Display name:** `AuraRetail Churn & Revenue Context`
+   - **Display name:** `AuraRetail Churn and Revenue Context`
    - **Context set ID:** `auraretail-churn-context`
    - **Region:** `us` *(matches `auraretail_ds` multi-region `US`! Remember: cross-location entry links fail if locations mismatch!)*
 3. Click **Enrichments → + Create enrichment task**:

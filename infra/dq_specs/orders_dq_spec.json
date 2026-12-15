@@ -30,7 +30,7 @@
         "minValue": "0.01",
         "maxValue": "50000"
       },
-      "threshold": 0.99,
+      "threshold": 1.0,
       "name": "net-amount-positive-check",
       "description": "Flags legacy negative POS reversal glitches (~0.3% expected in raw table)."
     }

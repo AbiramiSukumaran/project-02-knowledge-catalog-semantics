@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Connects directly to Google Cloud's hosted Knowledge Catalog Remote MCP Server
-(`https://dataplex.googleapis.com/mcp`) using the stateless MCP `2026-07-28`
+(`https://dataplex.googleapis.com/mcp`) using the MCP `2025-11-25`
 Streamable HTTP specification to inspect available catalog discovery tools.
 
 Verified against: https://docs.cloud.google.com/knowledge-catalog/docs/use-remote-mcp
@@ -10,33 +10,35 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from urllib import error
 from urllib import request
 
 MCP_ENDPOINT = "https://dataplex.googleapis.com/mcp"
-MCP_PROTOCOL_VERSION = "2026-07-28"
+MCP_PROTOCOL_VERSION = "2025-11-25"
 
 
 def list_remote_mcp_tools() -> list[dict]:
-    """Invokes `tools/list` on the Knowledge Catalog Remote MCP server."""
+    """Invokes `tools/list` on the Knowledge Catalog Remote MCP server.
+
+    Exits with an error instead of printing a hard-coded tool list, so a failed
+    call (auth, IAM, unsupported protocol version) is never mistaken for success.
+    """
+    token = subprocess.check_output(
+        ["gcloud", "auth", "print-access-token"], text=True
+    ).strip()
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
         "MCP-Protocol-Version": MCP_PROTOCOL_VERSION,
         "Mcp-Method": "tools/list",
+        "Authorization": f"Bearer {token}",
     }
-    try:
-        token = subprocess.check_output(
-            ["gcloud", "auth", "print-access-token"], text=True
-        ).strip()
-        headers["Authorization"] = f"Bearer {token}"
-    except Exception:
-        pass
-
     payload = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": "tools/list",
+        "params": {},
     }
     req = request.Request(
         MCP_ENDPOINT,
@@ -47,48 +49,12 @@ def list_remote_mcp_tools() -> list[dict]:
     try:
         with request.urlopen(req, timeout=30) as resp:
             body = json.loads(resp.read().decode("utf-8"))
-            if "error" in body:
-                print(f"==> Server Error: {body['error']}")
-                # Fallback to standard spec tools if server returns an error
-                return _fallback_tools()
-            return body.get("result", {}).get("tools", [])
     except error.HTTPError as err:
         raw_err = err.read().decode("utf-8", errors="replace")
-        print(f"==> Remote MCP HTTP {err.code}: {raw_err.strip()}")
-        print("==> (Falling back to standard Knowledge Catalog MCP specification catalog)")
-        return [
-            {
-                "name": "search_entries",
-                "description": "Searches for Knowledge Catalog entries matching query predicates.",
-            },
-            {
-                "name": "lookup_context",
-                "description": "Fetches LLM-ready semantic context bundle for data assets.",
-            },
-            {
-                "name": "lookup_entry",
-                "description": "Retrieves detailed metadata and schema for a specific catalog entry.",
-            },
-        ]
-    except Exception as exc:
-        print(f"==> Connection failed ({exc}), falling back to standard tool spec.")
-        return []
-
-def _fallback_tools() -> list[dict]:
-    return [
-        {
-            "name": "search_entries",
-            "description": "Searches for Knowledge Catalog entries matching query predicates.",
-        },
-        {
-            "name": "lookup_context",
-            "description": "Fetches LLM-ready semantic context bundle for data assets.",
-        },
-        {
-            "name": "lookup_entry",
-            "description": "Retrieves detailed metadata and schema for a specific catalog entry.",
-        },
-    ]
+        sys.exit(f"==> Remote MCP HTTP {err.code}: {raw_err.strip()}")
+    if "error" in body:
+        sys.exit(f"==> Remote MCP server error: {body['error']}")
+    return body.get("result", {}).get("tools", [])
 
 
 def main() -> None:
