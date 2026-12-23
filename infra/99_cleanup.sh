@@ -24,7 +24,6 @@ for SCAN in auraretail-profile-customers auraretail-profile-orders auraretail-dq
 done
 
 bq --project_id="${PROJECT_ID}" rm -f -t "${BQ_DATASET}.obj_policy_documents" 2>/dev/null || true
-bq --project_id="${PROJECT_ID}" rm -f -t "${BQ_DATASET}.extracted_policy_rules" 2>/dev/null || true
 gcloud storage rm -r "gs://${GCS_SIGNALS_BUCKET}" --quiet 2>/dev/null || true
 
 echo "==> Project 2 resources cleaned up. (Delete Context Sets via Knowledge Studio UI if desired.)"
