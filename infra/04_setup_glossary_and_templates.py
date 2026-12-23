@@ -68,7 +68,7 @@ def main() -> None:
     glossary_id = os.environ.get("GLOSSARY_ID", "auraretail-business-glossary")
     bq_dataset = os.environ.get("BQ_DATASET", "auraretail_ds")
     context_set_id = os.environ.get("CONTEXT_SET_ID", "")
-    context_set_loc = os.environ.get("CONTEXT_SET_LOCATION", "us")
+    context_set_loc = os.environ.get("CONTEXT_SET_LOCATION", "us").lower()
 
     if not project_id or project_id == "your-gcp-project-id":
         sys.exit("Error: export PROJECT_ID (or `source .env`) before running.")

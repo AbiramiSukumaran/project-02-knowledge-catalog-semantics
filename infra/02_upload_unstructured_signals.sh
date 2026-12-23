@@ -66,13 +66,23 @@ gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
   --quiet >/dev/null
 
 echo "==> Step 7: Creating BigQuery Object Table over gs://${GCS_SIGNALS_BUCKET}/policies/pdf/*..."
-sed \
-  -e "s/{{PROJECT_ID}}/${PROJECT_ID}/g" \
-  -e "s/{{BQ_DATASET}}/${BQ_DATASET}/g" \
-  -e "s/{{BQ_LOCATION}}/${BQ_LOCATION}/g" \
-  -e "s/{{BQ_CONNECTION_ID}}/${BQ_CONNECTION_ID}/g" \
-  -e "s/{{GCS_SIGNALS_BUCKET}}/${GCS_SIGNALS_BUCKET}/g" \
-  sql/01_unstructured_object_table.sql | bq --project_id="${PROJECT_ID}" query --use_legacy_sql=false
+for attempt in 1 2 3 4 5; do
+  if sed \
+    -e "s/{{PROJECT_ID}}/${PROJECT_ID}/g" \
+    -e "s/{{BQ_DATASET}}/${BQ_DATASET}/g" \
+    -e "s/{{BQ_LOCATION}}/${BQ_LOCATION}/g" \
+    -e "s/{{BQ_CONNECTION_ID}}/${BQ_CONNECTION_ID}/g" \
+    -e "s/{{GCS_SIGNALS_BUCKET}}/${GCS_SIGNALS_BUCKET}/g" \
+    sql/01_unstructured_object_table.sql | bq --project_id="${PROJECT_ID}" query --use_legacy_sql=false; then
+    break
+  fi
+  if [ "$attempt" -eq 5 ]; then
+    echo "ERROR: BigQuery Object Table creation failed after 5 attempts (IAM propagation)." >&2
+    exit 1
+  fi
+  echo "    Waiting 10s for GCS bucket IAM propagation before retrying (attempt ${attempt}/5)..."
+  sleep 10
+done
 
 echo "==> Unstructured Knowledge Signals & BigQuery Object Table ready!"
 gcloud storage ls -r "gs://${GCS_SIGNALS_BUCKET}/"

@@ -72,7 +72,7 @@ def list_remote_mcp_tools() -> list[dict]:
         ]
     except Exception as exc:
         print(f"==> Connection failed ({exc}), falling back to standard tool spec.")
-        return []
+        return _fallback_tools()
 
 def _fallback_tools() -> list[dict]:
     return [
