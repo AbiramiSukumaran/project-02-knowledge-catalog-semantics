@@ -14,9 +14,13 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 from urllib import error, request
+
+
+DATAPLEX_API = "https://dataplex.googleapis.com/v1"
 
 
 def load_dotenv() -> None:
@@ -61,6 +65,25 @@ def api_call(method: str, url: str, token: str, payload: dict[str, Any] | None =
         raise RuntimeError(f"HTTP {exc.code} on {method} {url}: {err_body}") from exc
 
 
+def wait_for_glossary_creation(operation: dict[str, Any], token: str) -> None:
+    """Wait for the glossary before creating categories that reference it."""
+    if operation.get("status") == "already_exists":
+        return
+
+    operation_name = operation["name"]
+    operation_url = f"{DATAPLEX_API}/{operation_name}"
+    deadline = time.monotonic() + 120
+    while not operation.get("done"):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Timed out waiting for glossary creation: {operation_name}")
+        time.sleep(min(2, remaining))
+        operation = api_call("GET", operation_url, token)
+
+    if "error" in operation:
+        raise RuntimeError(f"Glossary creation failed: {operation['error']}")
+
+
 def main() -> None:
     load_dotenv()
     project_id = os.environ.get("PROJECT_ID")
@@ -74,7 +97,7 @@ def main() -> None:
         sys.exit("Error: export PROJECT_ID (or `source .env`) before running.")
 
     token = get_access_token()
-    base = f"https://dataplex.googleapis.com/v1/projects/{project_id}/locations/{location}"
+    base = f"{DATAPLEX_API}/projects/{project_id}/locations/{location}"
 
     # 1. Create Business Glossary
     print(f"==> Creating Business Glossary '{glossary_id}' in {location}...")
@@ -91,6 +114,7 @@ def main() -> None:
         },
     )
     print("    Glossary response:", res.get("name", res.get("status", "created")))
+    wait_for_glossary_creation(res, token)
 
     glossary_parent = f"{base}/glossaries/{glossary_id}"
 
